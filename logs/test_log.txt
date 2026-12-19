@@ -7,7 +7,7 @@
 crw------- 1 root root 511, 0 Thg 12 19 21:29 /dev/sbpipe0
 crw------- 1 root root 511, 1 Thg 12 19 21:29 /dev/sbpipe1
 sbpipe                 12288  0
-=== [3] Running TC01 -> TC20 (stress 5s) ===
+=== [3] Running TC01 -> TC20 (stress s) ===
 [DETAIL] TC01: dev0 w=3 r=3 data="AAA" | dev1 w=3 r=3 data="BBB"
 [PASS] TC01: Devices /dev/sbpipe0 and /dev/sbpipe1 are independent
 [DETAIL] TC02: lseek(fd, 0, SEEK_SET) ret=-1 errno=29 (Illegal seek)
