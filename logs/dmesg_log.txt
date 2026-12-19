@@ -1,0 +1,2 @@
+Thg 12 19 21:29:03 nguyen-Inspiron-13-5310 kernel: sbpipe: loaded 2 devices (capacity=4096)
+Thg 12 19 21:29:12 nguyen-Inspiron-13-5310 kernel: sbpipe: unloaded

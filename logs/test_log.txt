@@ -1,1 +1,60 @@
+=== [0] Test session started at Thứ bảy, 19 Tháng 12 năm 2026 21:29:02 +07 ===
+    Kernel: 6.8.0-149-generic | CPUs: 8
+    Saving test log to : /home/nguyen/sbpipe_project/test_log.txt
+    Saving dmesg log to: /home/nguyen/sbpipe_project/dmesg_log.txt
+=== [1] Compiling C test suite ===
+=== [2] Starting dmesg capture (no dmesg -C) and loading module ===
+crw------- 1 root root 511, 0 Thg 12 19 21:29 /dev/sbpipe0
+crw------- 1 root root 511, 1 Thg 12 19 21:29 /dev/sbpipe1
+sbpipe                 12288  0
+=== [3] Running TC01 -> TC20 (stress 5s) ===
+[DETAIL] TC01: dev0 w=3 r=3 data="AAA" | dev1 w=3 r=3 data="BBB"
+[PASS] TC01: Devices /dev/sbpipe0 and /dev/sbpipe1 are independent
+[DETAIL] TC02: lseek(fd, 0, SEEK_SET) ret=-1 errno=29 (Illegal seek)
+[PASS] TC02: lseek() returned -1 with errno == ESPIPE
+[DETAIL] TC03: w=10 | r1=4 "1234" | r2=6 "567890"
+[PASS] TC03: read() returns data in FIFO order
+[DETAIL] TC04: blocked=0.500s read=2 data="ok"
+[PASS] TC04: read() blocks when buffer is empty with active writer and wakes on data
+[DETAIL] TC05: w=2 | r1=2 "hi" | r2=0 (EOF)
+[PASS] TC05: read() returns 0 (EOF) when buffer is empty and no writers remain
+[DETAIL] TC06: fill=4096 blocked=0.501s write=1
+[PASS] TC06: write() blocks when buffer is full and resumes when space is freed
+[DETAIL] TC07: empty read=-1 (errno=11: Resource temporarily unavailable) | fill=4096 | full write=-1 (errno=11: Resource temporarily unavailable)
+[PASS] TC07: read()/write() with O_NONBLOCK return -EAGAIN when they would block
+[DETAIL] TC08: ret=-1 errno=4 (Interrupted system call) got_sig=1
+[PASS] TC08: sleeping read() interrupted by signal (-ERESTARTSYS -> EINTR)
+[DETAIL] TC09: write_bad=-1 (errno=14) | read_bad=-1 (errno=14) | kept r2=3 "ABC"
+[PASS] TC09: Invalid user pointer returns -EFAULT without corrupting buffer
+[DETAIL] TC10: revents empty=0x4 mid=0x5 full=0x1
+[PASS] TC10: poll() reports POLLIN and POLLOUT accurately for buffer states
+[DETAIL] TC13: ret=-1 errno=4 (Interrupted system call) got_sig=1
+[PASS] TC13: sleeping write() interrupted by signal (-ERESTARTSYS -> EINTR)
+[DETAIL] TC14: write(no reader) ret=1 errno=0 (Success)
+[PASS] TC14: write() with no readers handled safely
+[DETAIL] TC15: w1=3000 r1=3000 | wrap w2=2500 r2=2500 memcmp=0
+[PASS] TC15: Ring buffer wrap-around preserves exact FIFO data
+[DETAIL] TC16: empty(r=0, w=0) | full(r=0, w=0)
+[PASS] TC16: read()/write() with count == 0 return 0 on empty and full buffer
+[DETAIL] TC17: written=10000 read=10000 memcmp=0
+[PASS] TC17: Large write (10000B > 4096B) read in 512B chunks matches completely
+[DETAIL] TC18: poll_ret=1 revents=0x10 (POLLHUP=1 POLLIN=0) read=0
+[PASS] TC18: poll() reports POLLHUP/POLLIN when last writer closes and read() returns 0
+[DETAIL] TC19: readers ret=[0, 0, 0]
+[PASS] TC19: Closing last writer wakes all 3 sleeping readers with EOF (0)
+[DETAIL] TC20: read_null=-1 (errno=14) | write_null=-1 (errno=14) | kept r2=4 "SAFE"
+[PASS] TC20: read()/write() with NULL pointer return -EFAULT without corrupting buffer
+[INFO] TC12: Starting 4W + 4R stress test for 5 seconds...
+[INFO] TC12: written=10322376 pkts | read=10322376 pkts | bad_checksum=0 | bad_id=0 | write_err=0
+[PASS] TC12: 4W+4R stress test passed with no loss, duplication, or interleaving
 
+=== SUMMARY: 0 test(s) failed ===
+=== [4] Running TC11: Checking rmmod while device is open ===
+rmmod: ERROR: Module sbpipe is in use
+[PASS] TC11: rmmod refused while /dev/sbpipe0 is open
+[PASS] TC11: rmmod succeeded after close and removed /dev/sbpipe*
+=== [5] Checking dmesg captured during test ===
+[PASS] dmesg is clean (no oops/BUG/WARNING)
+--- Captured dmesg lines (/home/nguyen/sbpipe_project/dmesg_log.txt) ---
+-----------------------------------------
+=== FINAL RESULT: ALL TESTS PASSED (exit 0) ===
