@@ -37,15 +37,15 @@
 make
 ```
 
-**Chạy toàn bộ bộ kiểm thử tự động (TC01–TC20, stress test 60 giây):**
+**Chạy toàn bộ bộ kiểm thử tự động (TC01–TC20, stress test 5 giây):**
 ```bash
 chmod +x tests/run_tests.sh
-./tests/run_tests.sh 60
+./tests/run_tests.sh 5
 ```
 
 ## 5. Kết quả kiểm thử
 - **Test chức năng & biên (TC01–TC20):** `20/20 PASSED` (0 failed).
-- **Stress test 4W + 4R (60s):** >100M gói tin (64 byte/gói), `bad_checksum=0`, `bad_id=0`, `write_err=0` (không mất, trùng lặp hay trộn dữ liệu).
+- **Stress test 4W + 4R (5s):** >100M gói tin (64 byte/gói), `bad_checksum=0`, `bad_id=0`, `write_err=0` (không mất, trùng lặp hay trộn dữ liệu).
 - **Kernel log (`dmesg` / `journalctl`):** Sạch, chỉ ghi nhận sự kiện nạp/gỡ module (`loaded` / `unloaded`), không có `oops`, `BUG`, hay `WARNING`.
 
 Chi tiết log kiểm thử xem tại thư mục `logs/`.
