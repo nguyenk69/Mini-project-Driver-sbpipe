@@ -37,15 +37,22 @@
 make
 ```
 
-**Chạy toàn bộ bộ kiểm thử tự động (TC01–TC20, stress test 5 giây):**
+**Chạy toàn bộ bộ kiểm thử tự động (TC01–TC20, stress test 60 giây):**
 ```bash
 chmod +x tests/run_tests.sh
-./tests/run_tests.sh 5
+./tests/run_tests.sh 60
+```
+*(Kết quả kiểm thử được tự động lưu vào `test_log.txt`.)*
+
+**Xuất log kernel (`dmesg_log.txt`):**
+```bash
+sudo dmesg | grep sbpipe > ~/sbpipe_project/dmesg_log.txt
 ```
 
 ## 5. Kết quả kiểm thử
 - **Test chức năng & biên (TC01–TC20):** `20/20 PASSED` (0 failed).
-- **Stress test 4W + 4R (5s):** >100M gói tin (64 byte/gói), `bad_checksum=0`, `bad_id=0`, `write_err=0` (không mất, trùng lặp hay trộn dữ liệu).
-- **Kernel log (`dmesg` / `journalctl`):** Sạch, chỉ ghi nhận sự kiện nạp/gỡ module (`loaded` / `unloaded`), không có `oops`, `BUG`, hay `WARNING`.
+- **Stress test 4W + 4R (60s):** `111,234,605` gói tin (64 byte/gói), `bad_checksum=0`, `bad_id=0`, `write_err=0` (không mất, trùng lặp hay trộn dữ liệu).
+- **Kernel log (`dmesg`):** Sạch, chỉ ghi nhận sự kiện nạp/gỡ module (`loaded` / `unloaded`) và cảnh báo mặc định của *out-of-tree module*, không có `oops`, `BUG`, hay `WARNING`.
 
 Chi tiết log kiểm thử xem tại thư mục `logs/`.
+````
