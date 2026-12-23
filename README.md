@@ -46,7 +46,7 @@ chmod +x tests/run_tests.sh
 
 **Xuất log kernel (`dmesg_log.txt`):**
 ```bash
-sudo dmesg | grep sbpipe > ~/sbpipe_project/dmesg_log.txt
+sudo dmesg | grep sbpipe > logs/dmesg_log.txt
 ```
 
 ## 5. Kết quả kiểm thử
