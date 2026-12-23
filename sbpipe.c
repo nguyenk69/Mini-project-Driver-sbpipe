@@ -43,20 +43,24 @@ static struct sbpipe_dev devs[NDEVS];
 
 static int sbpipe_open(struct inode *inode, struct file *filp)
 {
-	struct sbpipe_dev *dev =
-		container_of(inode->i_cdev, struct sbpipe_dev, cdev);
+    struct sbpipe_dev *dev;
+    int ret;
 
-	filp->private_data = dev;
-	stream_open(inode, filp);
+    dev = container_of(inode->i_cdev, struct sbpipe_dev, cdev);
+    filp->private_data = dev;
 
-	mutex_lock(&dev->lock);
-	if (filp->f_mode & FMODE_READ)
-		dev->readers++;
-	if (filp->f_mode & FMODE_WRITE)
-		dev->writers++;
-	mutex_unlock(&dev->lock);
+    ret = stream_open(inode, filp);
+    if (ret)
+        return ret;
 
-	return 0;
+    mutex_lock(&dev->lock);
+    if (filp->f_mode & FMODE_WRITE)
+        dev->writers++;
+    if (filp->f_mode & FMODE_READ)
+        dev->readers++;
+    mutex_unlock(&dev->lock);
+
+    return 0;
 }
 
 static int sbpipe_release(struct inode *inode, struct file *filp)
@@ -124,17 +128,20 @@ static ssize_t sbpipe_read(struct file *filp, char __user *ubuf,
     return to_read;
 }
 
-static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf,
-                            size_t req, loff_t *ppos)
+#define SBPIPE_ATOMIC_MAX 64
+
+static ssize_t sbpipe_write(struct file *filp, const char __user *buf,
+                            size_t len, loff_t *ppos)
 {
     struct sbpipe_dev *dev = filp->private_data;
-    size_t need, free_sp, to_write, first, second;
+    size_t need;
+    size_t space, to_write, first;
     int ret;
 
-    if (req == 0)
+    if (len == 0)
         return 0;
 
-    need = (req <= ATOMIC_MAX) ? req : 1;
+    need = (len <= SBPIPE_ATOMIC_MAX) ? len : 1;
 
     if (mutex_lock_interruptible(&dev->lock))
         return -ERESTARTSYS;
@@ -144,24 +151,33 @@ static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf,
             mutex_unlock(&dev->lock);
             return -EAGAIN;
         }
+
         mutex_unlock(&dev->lock);
-        ret = wait_event_interruptible(dev->wq,
-                (dev->cap - dev->count) >= need);
+
+        ret = wait_event_interruptible(
+            dev->wq,
+            (dev->cap - dev->count) >= need
+        );
         if (ret)
             return -ERESTARTSYS;
+
         if (mutex_lock_interruptible(&dev->lock))
             return -ERESTARTSYS;
     }
 
-    free_sp = dev->cap - dev->count;
-    to_write = min(req, free_sp);
-    first = min(to_write, dev->cap - dev->head);
-    second = to_write - first;
+    space = dev->cap - dev->count;
+    to_write = min(len, space);
 
-    if (copy_from_user(dev->buf + dev->head, ubuf, first) ||
-        (second > 0 && copy_from_user(dev->buf, ubuf + first, second))) {
+    first = min(to_write, dev->cap - dev->head);
+    if (copy_from_user(dev->buf + dev->head, buf, first)) {
         mutex_unlock(&dev->lock);
         return -EFAULT;
+    }
+    if (to_write > first) {
+        if (copy_from_user(dev->buf, buf + first, to_write - first)) {
+            mutex_unlock(&dev->lock);
+            return -EFAULT;
+        }
     }
 
     dev->head = (dev->head + to_write) % dev->cap;
@@ -169,6 +185,7 @@ static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf,
 
     mutex_unlock(&dev->lock);
     wake_up_interruptible(&dev->rq);
+
     return to_write;
 }
 
