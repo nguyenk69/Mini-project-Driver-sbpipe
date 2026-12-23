@@ -1,2 +1,4 @@
-Thg 12 19 21:29:03 nguyen-Inspiron-13-5310 kernel: sbpipe: loaded 2 devices (capacity=4096)
-Thg 12 19 21:29:12 nguyen-Inspiron-13-5310 kernel: sbpipe: unloaded
+[  866.738577] sbpipe: loading out-of-tree module taints kernel.
+[  866.738589] sbpipe: module verification failed: signature and/or required key missing - tainting kernel
+[  866.739409] sbpipe: loaded 2 devices (capacity=4096)
+[  931.190391] sbpipe: unloaded
