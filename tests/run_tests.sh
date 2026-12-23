@@ -21,7 +21,7 @@ sudo insmod "$ROOT_DIR/sbpipe.ko"
 ls -l /dev/sbpipe0 /dev/sbpipe1
 lsmod | grep sbpipe
 
-echo "=== [3] Running TC01 -> TC20 (stress ${STRESS_SEC}s) ==="
+echo "=== [3] Running TC01 -> TC2 (stress ${STRESS_SEC}s) ==="
 sudo "$ROOT_DIR/tests/test_sbpipe" "$STRESS_SEC"
 
 echo "=== [4] Running TC11: Checking rmmod while device is open ==="
