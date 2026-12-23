@@ -1,13 +1,12 @@
-=== [0] Test session started at Thứ bảy, 19 Tháng 12 năm 2026 21:29:02 +07 ===
-    Kernel: 6.8.0-149-generic | CPUs: 8
-    Saving test log to : /home/nguyen/sbpipe_project/test_log.txt
-    Saving dmesg log to: /home/nguyen/sbpipe_project/dmesg_log.txt
+=== [0] Test session started at Thứ tư, 23 Tháng 12 năm 2026 14:20:42 +07 ===
+Kernel: 6.8.0-149-generic | CPUs: 8
+Saving test log to: /home/nguyen/sbpipe_project/test_log.txt
 === [1] Compiling C test suite ===
-=== [2] Starting dmesg capture (no dmesg -C) and loading module ===
-crw------- 1 root root 511, 0 Thg 12 19 21:29 /dev/sbpipe0
-crw------- 1 root root 511, 1 Thg 12 19 21:29 /dev/sbpipe1
+=== [2] Loading sbpipe kernel module ===
+crw------- 1 root root 511, 0 Thg 12 23 14:20 /dev/sbpipe0
+crw------- 1 root root 511, 1 Thg 12 23 14:20 /dev/sbpipe1
 sbpipe                 12288  0
-=== [3] Running TC01 -> TC20 (stress 5s) ===
+=== [3] Running TC01 -> TC20 (stress 60s) ===
 [DETAIL] TC01: dev0 w=3 r=3 data="AAA" | dev1 w=3 r=3 data="BBB"
 [PASS] TC01: Devices /dev/sbpipe0 and /dev/sbpipe1 are independent
 [DETAIL] TC02: lseek(fd, 0, SEEK_SET) ret=-1 errno=29 (Illegal seek)
@@ -18,7 +17,7 @@ sbpipe                 12288  0
 [PASS] TC04: read() blocks when buffer is empty with active writer and wakes on data
 [DETAIL] TC05: w=2 | r1=2 "hi" | r2=0 (EOF)
 [PASS] TC05: read() returns 0 (EOF) when buffer is empty and no writers remain
-[DETAIL] TC06: fill=4096 blocked=0.501s write=1
+[DETAIL] TC06: fill=4096 blocked=0.500s write=1
 [PASS] TC06: write() blocks when buffer is full and resumes when space is freed
 [DETAIL] TC07: empty read=-1 (errno=11: Resource temporarily unavailable) | fill=4096 | full write=-1 (errno=11: Resource temporarily unavailable)
 [PASS] TC07: read()/write() with O_NONBLOCK return -EAGAIN when they would block
@@ -44,8 +43,8 @@ sbpipe                 12288  0
 [PASS] TC19: Closing last writer wakes all 3 sleeping readers with EOF (0)
 [DETAIL] TC20: read_null=-1 (errno=14) | write_null=-1 (errno=14) | kept r2=4 "SAFE"
 [PASS] TC20: read()/write() with NULL pointer return -EFAULT without corrupting buffer
-[INFO] TC12: Starting 4W + 4R stress test for 5 seconds...
-[INFO] TC12: written=10322376 pkts | read=10322376 pkts | bad_checksum=0 | bad_id=0 | write_err=0
+[INFO] TC12: Starting 4W + 4R stress test for 60 seconds...
+[INFO] TC12: written=102812669 pkts | read=102812669 pkts | bad_checksum=0 | bad_id=0 | write_err=0
 [PASS] TC12: 4W+4R stress test passed with no loss, duplication, or interleaving
 
 === SUMMARY: 0 test(s) failed ===
@@ -53,8 +52,5 @@ sbpipe                 12288  0
 rmmod: ERROR: Module sbpipe is in use
 [PASS] TC11: rmmod refused while /dev/sbpipe0 is open
 [PASS] TC11: rmmod succeeded after close and removed /dev/sbpipe*
-=== [5] Checking dmesg captured during test ===
-[PASS] dmesg is clean (no oops/BUG/WARNING)
---- Captured dmesg lines (/home/nguyen/sbpipe_project/dmesg_log.txt) ---
------------------------------------------
-=== FINAL RESULT: ALL TESTS PASSED (exit 0) ===
+=== [5] Quick check dmesg (manual export: sudo dmesg | grep sbpipe > dmesg_log.txt) ===
+[FAIL] Kernel warning/error detected in dmesg
